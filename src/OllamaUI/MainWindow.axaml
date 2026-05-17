@@ -1,0 +1,164 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:OllamaUI.ViewModels"
+        x:Class="OllamaUI.MainWindow"
+  x:DataType="vm:MainWindowViewModel"
+        Title="Ollama UI"
+        Width="1200"
+        Height="800"
+        MinWidth="960"
+        MinHeight="640"
+        Background="#0F1724">
+  <Grid RowDefinitions="*,Auto" ColumnDefinitions="320,*" Margin="24" ColumnSpacing="24" RowSpacing="20">
+    <Border Grid.RowSpan="2"
+            Background="#162033"
+            BorderBrush="#2F3D58"
+            BorderThickness="1"
+            CornerRadius="24"
+            Padding="24">
+      <StackPanel Spacing="18">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Ollama Control Room"
+                     FontSize="26"
+                     FontWeight="Bold"
+                     Foreground="#F7FAFC" />
+          <TextBlock Text="Local model settings, connection status, and quick actions."
+                     TextWrapping="Wrap"
+                     Foreground="#94A3B8" />
+        </StackPanel>
+
+        <Border Background="#0F1724" CornerRadius="16" Padding="16">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Endpoint" FontWeight="SemiBold" Foreground="#E2E8F0" />
+            <TextBox x:Name="EndpointTextBox"
+                     Text="{Binding Endpoint}"
+                     PlaceholderText="http://localhost:11434"
+                     Background="#1D2940"
+                     BorderBrush="#364968" />
+            <TextBlock Text="Model" FontWeight="SemiBold" Foreground="#E2E8F0" />
+            <ComboBox x:Name="ModelComboBox"
+                      Text="{Binding Model}"
+                      SelectedValue="{Binding Model}"
+                      PlaceholderText="gemma4:E2B"
+                      ItemsSource="{Binding AvailableModels}"
+                      Background="#1D2940"
+                      BorderBrush="#364968" />
+            <Button x:Name="ApplySettingsButton"
+                    Content="Apply Settings"
+                    HorizontalAlignment="Stretch"
+                    Click="OnApplySettingsClick" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="#0F1724" CornerRadius="16" Padding="16">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Status" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
+            <TextBlock x:Name="StatusTextBlock"
+                       Text="{Binding Status}"
+                       TextWrapping="Wrap"
+                       Foreground="#CBD5E1" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="#0F1724" CornerRadius="16" Padding="16">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Shortcuts" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
+            <TextBlock Text="Ctrl+Enter sends the current prompt."
+                       TextWrapping="Wrap"
+                       Foreground="#CBD5E1" />
+                <Button x:Name="ClearButton"
+                  Content="Clear Output"
+                    HorizontalAlignment="Stretch"
+                    Click="OnClearClick" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Column="1"
+            Background="#162033"
+            BorderBrush="#2F3D58"
+            BorderThickness="1"
+            CornerRadius="24"
+            Padding="24">
+      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Response"
+                     FontSize="24"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC" />
+          <TextBlock Text="Tokens stream into this panel as Ollama responds."
+                     Foreground="#94A3B8" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#0F1724" CornerRadius="16" Padding="14">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Last Prompt"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="#E2E8F0" />
+            <TextBlock x:Name="LastInputTextBlock"
+                       Text="{Binding LastInput}"
+                       TextWrapping="Wrap"
+                       Foreground="#CBD5E1" />
+          </StackPanel>
+        </Border>
+
+        <TextBox Grid.Row="2"
+                 x:Name="ResponseTextBox"
+                 Text="{Binding Response}"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 Background="#0F1724"
+                 BorderBrush="#2F3D58"
+                 Foreground="#E2E8F0"
+                 FontFamily="Cascadia Code, Consolas, monospace" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1"
+            Grid.Column="1"
+            Background="#162033"
+            BorderBrush="#2F3D58"
+            BorderThickness="1"
+            CornerRadius="24"
+            Padding="24">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Prompt"
+                     FontSize="20"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC" />
+          <TextBlock Text="Write your request and use Ctrl+Enter or Send."
+                     Foreground="#94A3B8" />
+          <TextBox x:Name="PromptTextBox"
+                   Text="{Binding Prompt}"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   Height="140"
+                   VerticalContentAlignment="Top"
+                   PlaceholderText="Ask the model something useful..."
+                   Background="#0F1724"
+                   BorderBrush="#2F3D58"
+                   Foreground="#E2E8F0"
+                   KeyDown="OnPromptKeyDown" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Bottom">
+          <Button x:Name="SendButton"
+                  Content="Send"
+                  MinWidth="140"
+                  Height="42"
+                  Click="OnSendClick" />
+          <Button Content="Close"
+                  MinWidth="140"
+                  Height="42"
+                  Click="OnCloseClick" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
