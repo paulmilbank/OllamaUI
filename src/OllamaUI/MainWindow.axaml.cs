@@ -34,11 +34,23 @@ public partial class MainWindow : Window
 
 	private async void OnPromptKeyDown(object? sender, KeyEventArgs e)
 	{
-		if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+		if (e.Key != Key.Enter)
 		{
-			e.Handled = true;
-			await _viewModel.SendPromptAsync();
+			return;
 		}
+
+		if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+		{
+			var text = PromptTextBox.Text ?? string.Empty;
+			var index = PromptTextBox.CaretIndex;
+			PromptTextBox.Text = text.Insert(index, Environment.NewLine);
+			PromptTextBox.CaretIndex = index + Environment.NewLine.Length;
+			e.Handled = true;
+			return;
+		}
+
+		e.Handled = true;
+		await _viewModel.SendPromptAsync();
 	}
 
 	private void OnClearClick(object? sender, RoutedEventArgs e)

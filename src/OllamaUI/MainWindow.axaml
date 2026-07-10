@@ -165,7 +165,7 @@
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="16">
           <TextBox x:Name="PromptTextBox"
                    Text="{Binding Prompt}"
-                   AcceptsReturn="True"
+                   AcceptsReturn="False"
                    TextWrapping="Wrap"
                    VerticalContentAlignment="Top"
                    PlaceholderText="Ask the model something useful..."
