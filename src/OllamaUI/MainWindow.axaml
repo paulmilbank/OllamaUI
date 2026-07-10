@@ -16,63 +16,67 @@
             BorderThickness="1"
             CornerRadius="24"
             Padding="24">
-      <StackPanel Spacing="18">
-        <StackPanel Spacing="6">
-          <TextBlock Text="Ollama Control Room"
-                     FontSize="26"
-                     FontWeight="Bold"
-                     Foreground="#F7FAFC" />
-          <TextBlock Text="Local model settings, connection status, and quick actions."
-                     TextWrapping="Wrap"
-                     Foreground="#94A3B8" />
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Ollama Control Room"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap"
+                       Foreground="#F7FAFC" />
+            <TextBlock Text="Local model settings, connection status, and quick actions."
+                       TextWrapping="Wrap"
+                       Foreground="#94A3B8" />
+          </StackPanel>
+
+          <Border Background="#0F1724" CornerRadius="16" Padding="16">
+            <StackPanel Spacing="12">
+              <TextBlock Text="Endpoint" FontWeight="SemiBold" Foreground="#E2E8F0" />
+              <TextBox x:Name="EndpointTextBox"
+                       Text="{Binding Endpoint}"
+                       PlaceholderText="http://localhost:11434"
+                       Background="#1D2940"
+                       BorderBrush="#364968" />
+              <TextBlock Text="Model" FontWeight="SemiBold" Foreground="#E2E8F0" />
+              <ComboBox x:Name="ModelComboBox"
+                        Text="{Binding Model}"
+                        SelectedValue="{Binding Model}"
+                        PlaceholderText="gemma4:E2B"
+                        ItemsSource="{Binding AvailableModels}"
+                        Background="#1D2940"
+                        BorderBrush="#364968" />
+              <Button x:Name="ApplySettingsButton"
+                      Content="Apply Settings"
+                      HorizontalAlignment="Stretch"
+                      Click="OnApplySettingsClick" />
+            </StackPanel>
+          </Border>
+
+          <Border Background="#0F1724" CornerRadius="16" Padding="16">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Status" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
+              <TextBlock x:Name="StatusTextBlock"
+                         Text="{Binding Status}"
+                         TextWrapping="Wrap"
+                         Foreground="#CBD5E1" />
+            </StackPanel>
+          </Border>
+
+          <Border Background="#0F1724" CornerRadius="16" Padding="16">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Shortcuts" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
+              <TextBlock Text="Ctrl+Enter sends the current prompt."
+                         TextWrapping="Wrap"
+                         Foreground="#CBD5E1" />
+              <Button x:Name="ClearButton"
+                      Content="Clear Output"
+                      HorizontalAlignment="Stretch"
+                      Click="OnClearClick" />
+            </StackPanel>
+          </Border>
         </StackPanel>
-
-        <Border Background="#0F1724" CornerRadius="16" Padding="16">
-          <StackPanel Spacing="12">
-            <TextBlock Text="Endpoint" FontWeight="SemiBold" Foreground="#E2E8F0" />
-            <TextBox x:Name="EndpointTextBox"
-                     Text="{Binding Endpoint}"
-                     PlaceholderText="http://localhost:11434"
-                     Background="#1D2940"
-                     BorderBrush="#364968" />
-            <TextBlock Text="Model" FontWeight="SemiBold" Foreground="#E2E8F0" />
-            <ComboBox x:Name="ModelComboBox"
-                      Text="{Binding Model}"
-                      SelectedValue="{Binding Model}"
-                      PlaceholderText="gemma4:E2B"
-                      ItemsSource="{Binding AvailableModels}"
-                      Background="#1D2940"
-                      BorderBrush="#364968" />
-            <Button x:Name="ApplySettingsButton"
-                    Content="Apply Settings"
-                    HorizontalAlignment="Stretch"
-                    Click="OnApplySettingsClick" />
-          </StackPanel>
-        </Border>
-
-        <Border Background="#0F1724" CornerRadius="16" Padding="16">
-          <StackPanel Spacing="10">
-            <TextBlock Text="Status" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
-            <TextBlock x:Name="StatusTextBlock"
-                       Text="{Binding Status}"
-                       TextWrapping="Wrap"
-                       Foreground="#CBD5E1" />
-          </StackPanel>
-        </Border>
-
-        <Border Background="#0F1724" CornerRadius="16" Padding="16">
-          <StackPanel Spacing="10">
-            <TextBlock Text="Shortcuts" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
-            <TextBlock Text="Ctrl+Enter sends the current prompt."
-                       TextWrapping="Wrap"
-                       Foreground="#CBD5E1" />
-                <Button x:Name="ClearButton"
-                  Content="Clear Output"
-                    HorizontalAlignment="Stretch"
-                    Click="OnClearClick" />
-          </StackPanel>
-        </Border>
-      </StackPanel>
+      </ScrollViewer>
     </Border>
 
     <Border Grid.Column="1"
