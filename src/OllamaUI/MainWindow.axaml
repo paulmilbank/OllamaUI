@@ -3,6 +3,7 @@
         xmlns:vm="using:OllamaUI.ViewModels"
         xmlns:models="using:OllamaUI.Models"
         xmlns:converters="using:OllamaUI.Converters"
+        xmlns:system="using:System"
         x:Class="OllamaUI.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Ollama UI"
@@ -20,6 +21,8 @@
     <converters:BooleanToStringConverter x:Key="ExpandedToLabelConverter"
                                          TrueValue="Hide thinking"
                                          FalseValue="Show thinking" />
+    <converters:ButtonStackHeightConverter x:Key="ButtonStackHeightConverter" />
+    <system:Double x:Key="ButtonStackSpacing">12</system:Double>
   </Window.Resources>
 
   <Grid RowDefinitions="*,Auto" ColumnDefinitions="320,*" Margin="24" ColumnSpacing="24" RowSpacing="20">
@@ -164,20 +167,28 @@
                    Text="{Binding Prompt}"
                    AcceptsReturn="True"
                    TextWrapping="Wrap"
-                   Height="160"
                    VerticalContentAlignment="Top"
                    PlaceholderText="Ask the model something useful..."
                    Background="#0F1724"
                    BorderBrush="#2F3D58"
                    Foreground="#E2E8F0"
-                   KeyDown="OnPromptKeyDown" />
+                   KeyDown="OnPromptKeyDown">
+            <TextBox.Height>
+              <MultiBinding Converter="{StaticResource ButtonStackHeightConverter}">
+                <Binding ElementName="SendButton" Path="Bounds.Height" />
+                <Binding ElementName="CloseButton" Path="Bounds.Height" />
+                <Binding Source="{StaticResource ButtonStackSpacing}" />
+              </MultiBinding>
+            </TextBox.Height>
+          </TextBox>
           <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Bottom">
             <Button x:Name="SendButton"
                     Content="Send"
                     MinWidth="140"
                     Height="42"
                     Click="OnSendClick" />
-            <Button Content="Close"
+            <Button x:Name="CloseButton"
+                    Content="Close"
                     MinWidth="140"
                     Height="42"
                     Click="OnCloseClick" />
