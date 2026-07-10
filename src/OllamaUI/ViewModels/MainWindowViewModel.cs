@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
 using System.Threading.Tasks;
+using OllamaUI.Models;
 using OllamaUI.Services;
 
 namespace OllamaUI.ViewModels;
@@ -12,11 +13,10 @@ public sealed class MainWindowViewModel : ViewModelBase
 	private readonly IOllamaChatService _chatService;
 	private readonly IOllamaModelPickerService _modelService;
 	private readonly ObservableCollection<string> _availableModels = new();
+	private readonly ObservableCollection<ChatMessage> _messages = new();
 	private string _endpoint;
 	private string _model;
 	private string _prompt = string.Empty;
-	private string _response;
-	private string _lastInput = "(none)";
 	private string _status = "Ready";
 	private bool _isSending;
 
@@ -26,7 +26,6 @@ public sealed class MainWindowViewModel : ViewModelBase
 		_modelService = modelPickerService;
 		_endpoint = Environment.GetEnvironmentVariable("OLLAMA_ENDPOINT") ?? "http://localhost:11434";
 		_model = _modelService.GetDefaultModel() ?? "gemma4:E2B";
-		_response = "No request sent yet.";
 
 		_ = RefreshAvailableModelsAsync();
 	}
@@ -57,17 +56,7 @@ public sealed class MainWindowViewModel : ViewModelBase
 		set => SetProperty(ref _prompt, value);
 	}
 
-	public string Response
-	{
-		get => _response;
-		private set => SetProperty(ref _response, value);
-	}
-
-	public string LastInput
-	{
-		get => _lastInput;
-		private set => SetProperty(ref _lastInput, value);
-	}
+	public ObservableCollection<ChatMessage> Messages => _messages;
 
 	public string Status
 	{
@@ -123,10 +112,9 @@ public sealed class MainWindowViewModel : ViewModelBase
 
 	public void Clear()
 	{
-		Response = string.Empty;
-		LastInput = "(none)";
+		Messages.Clear();
 		Prompt = string.Empty;
-		Status = "Cleared response and prompt.";
+		Status = "Cleared chat history.";
 	}
 
 	public async Task SendPromptAsync()
@@ -150,30 +138,57 @@ public sealed class MainWindowViewModel : ViewModelBase
 		}
 
 		IsSending = true;
-		LastInput = prompt;
-		Response = string.Empty;
+		Messages.Add(new ChatMessage { Content = prompt, IsUser = true });
+		var thinkingMessage = new ChatMessage { Content = string.Empty, IsUser = false, IsThinking = true };
+		Messages.Add(thinkingMessage);
+		var assistantMessage = new ChatMessage { Content = string.Empty, IsUser = false };
+		Messages.Add(assistantMessage);
+		Prompt = string.Empty;
 		Status = "Streaming response...";
 
 		try
 		{
-			var builder = new StringBuilder();
+			var thinkingBuilder = new StringBuilder();
+			var responseBuilder = new StringBuilder();
 
-			await foreach (var chunk in _chatService.GenerateStreamAsync(Endpoint.Trim(), Model.Trim(), prompt))
+			var responseStarted = false;
+
+			await foreach (var part in _chatService.GenerateStreamAsync(Endpoint.Trim(), Model.Trim(), prompt))
 			{
-				builder.Append(chunk);
-				Response = builder.ToString();
+				if (part.IsThinking)
+				{
+					thinkingBuilder.Append(part.Content);
+					thinkingMessage.Content = thinkingBuilder.ToString();
+				}
+				else
+				{
+					if (!responseStarted)
+					{
+						responseStarted = true;
+						thinkingMessage.IsExpanded = false;
+					}
+
+					responseBuilder.Append(part.Content);
+					assistantMessage.Content = responseBuilder.ToString();
+				}
 			}
 
-			if (builder.Length == 0)
+			if (thinkingBuilder.Length == 0)
 			{
-				Response = "(No response text returned)";
+				Messages.Remove(thinkingMessage);
+			}
+
+			if (responseBuilder.Length == 0)
+			{
+				assistantMessage.Content = "(No response text returned)";
 			}
 
 			Status = "Response received.";
 		}
 		catch (Exception ex)
 		{
-			Response = $"Request failed: {ex.Message}";
+			thinkingMessage.IsExpanded = false;
+			assistantMessage.Content = $"Request failed: {ex.Message}";
 			Status = "Error";
 		}
 		finally

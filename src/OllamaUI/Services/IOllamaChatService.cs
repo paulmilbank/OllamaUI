@@ -5,7 +5,7 @@ namespace OllamaUI.Services;
 
 public interface IOllamaChatService
 {
-	IAsyncEnumerable<string> GenerateStreamAsync(
+	IAsyncEnumerable<GenerateStreamPart> GenerateStreamAsync(
 		string endpoint,
 		string model,
 		string prompt,

@@ -8,7 +8,7 @@ namespace OllamaUI.Services;
 
 public sealed class OllamaChatService : IOllamaChatService
 {
-	public async IAsyncEnumerable<string> GenerateStreamAsync(
+	public async IAsyncEnumerable<GenerateStreamPart> GenerateStreamAsync(
 		string endpoint,
 		string model,
 		string prompt,
@@ -32,7 +32,7 @@ public sealed class OllamaChatService : IOllamaChatService
 		{
 			if (part?.Thinking is not null)
 			{
-				yield return part.Thinking;
+				yield return new GenerateStreamPart { Content = part.Thinking, IsThinking = true };
 			}
 
 			if (part?.Response is null)
@@ -40,7 +40,7 @@ public sealed class OllamaChatService : IOllamaChatService
 				continue;
 			}
 
-			yield return part.Response;
+			yield return new GenerateStreamPart { Content = part.Response, IsThinking = false };
 		}
 	}
 }

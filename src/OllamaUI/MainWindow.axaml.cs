@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 		InitializeComponent();
 		_viewModel = new MainWindowViewModel(new OllamaChatService(), new OllamaModelPickerService());
 		_viewModel.PropertyChanged += OnViewModelPropertyChanged;
+		_viewModel.Messages.CollectionChanged += OnMessagesCollectionChanged;
 		DataContext = _viewModel;
 		SetSendingState(_viewModel.IsSending);
 	}
@@ -56,11 +57,38 @@ public partial class MainWindow : Window
 		{
 			SetSendingState(_viewModel.IsSending);
 		}
+	}
 
-		if (e.PropertyName == nameof(MainWindowViewModel.Response))
+	private void OnMessagesCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+	{
+		if (e.NewItems is not null)
 		{
-			ResponseTextBox.CaretIndex = ResponseTextBox.Text?.Length ?? 0;
+			foreach (var item in e.NewItems)
+			{
+				if (item is System.ComponentModel.INotifyPropertyChanged message)
+				{
+					message.PropertyChanged += OnMessagePropertyChanged;
+				}
+			}
 		}
+
+		if (e.OldItems is not null)
+		{
+			foreach (var item in e.OldItems)
+			{
+				if (item is System.ComponentModel.INotifyPropertyChanged message)
+				{
+					message.PropertyChanged -= OnMessagePropertyChanged;
+				}
+			}
+		}
+
+		ChatScrollViewer.ScrollToEnd();
+	}
+
+	private void OnMessagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		ChatScrollViewer.ScrollToEnd();
 	}
 
 	private void SetSendingState(bool isSending)

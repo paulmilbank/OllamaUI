@@ -1,14 +1,27 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:vm="using:OllamaUI.ViewModels"
+        xmlns:vm="using:OllamaUI.ViewModels"
+        xmlns:models="using:OllamaUI.Models"
+        xmlns:converters="using:OllamaUI.Converters"
         x:Class="OllamaUI.MainWindow"
-  x:DataType="vm:MainWindowViewModel"
+        x:DataType="vm:MainWindowViewModel"
         Title="Ollama UI"
         Width="1200"
         Height="800"
         MinWidth="960"
         MinHeight="640"
         Background="#0F1724">
+  <Window.Resources>
+    <converters:BooleanToHorizontalAlignmentConverter x:Key="BooleanToHorizontalAlignmentConverter" />
+    <converters:BooleanToBrushConverter x:Key="BooleanToBrushConverter"
+                                        TrueValue="#3B82F6"
+                                        FalseValue="#2A3A52" />
+    <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <converters:BooleanToStringConverter x:Key="ExpandedToLabelConverter"
+                                         TrueValue="Hide thinking"
+                                         FalseValue="Show thinking" />
+  </Window.Resources>
+
   <Grid RowDefinitions="*,Auto" ColumnDefinitions="320,*" Margin="24" ColumnSpacing="24" RowSpacing="20">
     <Border Grid.RowSpan="2"
             Background="#162033"
@@ -80,88 +93,96 @@
     </Border>
 
     <Border Grid.Column="1"
+            Grid.RowSpan="2"
             Background="#162033"
             BorderBrush="#2F3D58"
             BorderThickness="1"
             CornerRadius="24"
             Padding="24">
-      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
-        <StackPanel Spacing="4">
-          <TextBlock Text="Response"
-                     FontSize="24"
-                     FontWeight="Bold"
-                     Foreground="#F8FAFC" />
-          <TextBlock Text="Tokens stream into this panel as Ollama responds."
-                     Foreground="#94A3B8" />
-        </StackPanel>
+      <Grid RowDefinitions="*,Auto" RowSpacing="20">
+        <ScrollViewer x:Name="ChatScrollViewer"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding Messages}">
+            <ItemsControl.DataTemplates>
+              <DataTemplate DataType="{x:Type models:ChatMessage}">
+                <Panel HorizontalAlignment="{Binding IsUser, Converter={StaticResource BooleanToHorizontalAlignmentConverter}}">
+                  <Panel.Resources>
+                    <SolidColorBrush x:Key="UserBubbleBrush" Color="#3B82F6" />
+                    <SolidColorBrush x:Key="AssistantBubbleBrush" Color="#2A3A52" />
+                    <SolidColorBrush x:Key="ThinkingBubbleBrush" Color="#1E293B" />
+                  </Panel.Resources>
+                  <Border Background="{Binding IsUser, Converter={StaticResource BooleanToBrushConverter}}"
+                          CornerRadius="18"
+                          Padding="14,10"
+                          Margin="0,6"
+                          IsVisible="{Binding IsThinking, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}">
+                    <TextBlock Text="{Binding Content}"
+                               TextWrapping="Wrap"
+                               MaxWidth="640"
+                               Foreground="#F8FAFC"
+                               FontFamily="Cascadia Code, Consolas, monospace" />
+                  </Border>
+                  <Border Background="{StaticResource ThinkingBubbleBrush}"
+                          BorderBrush="#475569"
+                          BorderThickness="1"
+                          CornerRadius="12"
+                          Padding="12,8"
+                          Margin="0,6"
+                          MaxWidth="680"
+                          HorizontalAlignment="Stretch"
+                          IsVisible="{Binding IsThinking, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel Spacing="6">
+                      <ToggleButton x:Name="ThinkingToggleButton"
+                                    Content="{Binding IsExpanded, Converter={StaticResource ExpandedToLabelConverter}}"
+                                    IsChecked="{Binding IsExpanded, Mode=TwoWay}"
+                                    Background="Transparent"
+                                    Foreground="#94A3B8"
+                                    HorizontalAlignment="Left"
+                                    Padding="0"
+                                    BorderThickness="0" />
+                      <TextBlock Text="{Binding Content}"
+                                 TextWrapping="Wrap"
+                                 Foreground="#CBD5E1"
+                                 FontFamily="Cascadia Code, Consolas, monospace"
+                                 IsVisible="{Binding IsExpanded}" />
+                    </StackPanel>
+                  </Border>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.DataTemplates>
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ScrollViewer>
 
-        <Border Grid.Row="1" Background="#0F1724" CornerRadius="16" Padding="14">
-          <StackPanel Spacing="6">
-            <TextBlock Text="Last Prompt"
-                       FontSize="14"
-                       FontWeight="SemiBold"
-                       Foreground="#E2E8F0" />
-            <TextBlock x:Name="LastInputTextBlock"
-                       Text="{Binding LastInput}"
-                       TextWrapping="Wrap"
-                       Foreground="#CBD5E1" />
-          </StackPanel>
-        </Border>
-
-        <TextBox Grid.Row="2"
-                 x:Name="ResponseTextBox"
-                 Text="{Binding Response}"
-                 IsReadOnly="True"
-                 AcceptsReturn="True"
-                 TextWrapping="Wrap"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 Background="#0F1724"
-                 BorderBrush="#2F3D58"
-                 Foreground="#E2E8F0"
-                 FontFamily="Cascadia Code, Consolas, monospace" />
-      </Grid>
-    </Border>
-
-    <Border Grid.Row="1"
-            Grid.Column="1"
-            Background="#162033"
-            BorderBrush="#2F3D58"
-            BorderThickness="1"
-            CornerRadius="24"
-            Padding="24">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-        <StackPanel Spacing="8">
-          <TextBlock Text="Prompt"
-                     FontSize="20"
-                     FontWeight="Bold"
-                     Foreground="#F8FAFC" />
-          <TextBlock Text="Write your request and use Ctrl+Enter or Send."
-                     Foreground="#94A3B8" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="16">
           <TextBox x:Name="PromptTextBox"
                    Text="{Binding Prompt}"
                    AcceptsReturn="True"
                    TextWrapping="Wrap"
-                   Height="140"
+                   Height="160"
                    VerticalContentAlignment="Top"
                    PlaceholderText="Ask the model something useful..."
                    Background="#0F1724"
                    BorderBrush="#2F3D58"
                    Foreground="#E2E8F0"
                    KeyDown="OnPromptKeyDown" />
-        </StackPanel>
-
-        <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Bottom">
-          <Button x:Name="SendButton"
-                  Content="Send"
-                  MinWidth="140"
-                  Height="42"
-                  Click="OnSendClick" />
-          <Button Content="Close"
-                  MinWidth="140"
-                  Height="42"
-                  Click="OnCloseClick" />
-        </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Bottom">
+            <Button x:Name="SendButton"
+                    Content="Send"
+                    MinWidth="140"
+                    Height="42"
+                    Click="OnSendClick" />
+            <Button Content="Close"
+                    MinWidth="140"
+                    Height="42"
+                    Click="OnCloseClick" />
+          </StackPanel>
+        </Grid>
       </Grid>
     </Border>
   </Grid>
